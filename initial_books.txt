@@ -1,0 +1,20 @@
+LIBRARY|1
+BOOK|1001|8|8|数据结构|严蔚敏、吴伟民
+BOOK|1002|6|6|计算机网络|谢希仁
+BOOK|1003|5|5|计算机操作系统|汤小丹等
+BOOK|1004|4|4|计算机组成原理|唐朔飞
+BOOK|1005|7|7|数据库系统概论|王珊、萨师煊
+BOOK|1006|5|5|C程序设计|谭浩强
+BOOK|1007|4|4|C++ Primer|Stanley B. Lippman 等
+BOOK|1008|3|3|算法导论|Thomas H. Cormen 等
+BOOK|1009|6|6|离散数学及其应用|Kenneth H. Rosen
+BOOK|1010|5|5|深入理解计算机系统|Randal E. Bryant、David R. O'Hallaron
+BOOK|1011|4|4|编译原理|Alfred V. Aho 等
+BOOK|1012|6|6|机器学习|周志华
+BOOK|1013|8|8|三体|刘慈欣
+BOOK|1014|5|5|活着|余华
+BOOK|1015|4|4|平凡的世界|路遥
+BOOK|1016|3|3|围城|钱锺书
+BOOK|1017|6|6|朝花夕拾|鲁迅
+BOOK|1018|5|5|骆驼祥子|老舍
+END|18

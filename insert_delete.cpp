@@ -18,7 +18,7 @@ bool BPlusTree::Insert(Book* book) {
     if (root == nullptr) {
         root = createNode(true);
         linkLeafAfter(nullptr, root);
-        if (SHOW_PROCESS) cout << "[B+树] 创建根节点，当前根节点也是第一个叶子。\n";
+        if (traceInserts) cout << "[B+树] 创建根节点，当前根节点也是第一个叶子。\n";
     }
 
     TreeNode* leaf = findLeaf(book->bookID);
@@ -29,7 +29,7 @@ bool BPlusTree::Insert(Book* book) {
 
     insertLeafEntry(leaf, pos, book);
     bookCount++;
-    if (SHOW_PROCESS) cout << "[B+树] 插入书号 " << book->bookID << "。\n";
+    if (traceInserts) cout << "[B+树] 插入书号 " << book->bookID << "。\n";
 
     if (leaf->keyCount > MAX_KEYS) splitLeaf(leaf);
     return true;
@@ -50,7 +50,7 @@ void BPlusTree::splitLeaf(TreeNode* leaf) {
     linkLeafAfter(leaf, right);
 
     // 分隔键复制到父节点，右叶子中仍然保留这条记录。
-    if (SHOW_PROCESS) {
+    if (traceInserts) {
         cout << "[B+树] 叶子节点上溢，分裂后将右叶最小书号 "
              << right->keys[0] << " 复制到父节点。\n";
     }
@@ -75,7 +75,7 @@ void BPlusTree::splitInternal(TreeNode* node) {
     }
     node->keyCount = mid;
 
-    if (SHOW_PROCESS) {
+    if (traceInserts) {
         cout << "[B+树] 内部节点上溢，分裂并提升分隔键 " << key << "。\n";
     }
     insertIntoParent(node, key, right);
@@ -89,7 +89,7 @@ void BPlusTree::insertIntoParent(TreeNode* left, int key, TreeNode* right) {
         root->children[0] = left;
         left->parent = root;
         insertInternalEntry(root, 0, key, right);
-        if (SHOW_PROCESS) cout << "[B+树] 原根分裂，树高增加一层。\n";
+        if (traceInserts) cout << "[B+树] 原根分裂，树高增加一层。\n";
         return;
     }
 

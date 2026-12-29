@@ -167,6 +167,7 @@ public:
     bool remove(const char* readerID);                   // 找到后摘下并释放节点
     bool empty() const;
     int size_() const;
+    const BorrowNode* first() const { return head; }  // 保存时按借阅顺序读取
     void clear();
     void print() const;
 };
@@ -210,6 +211,7 @@ private:
     TreeNode* root;                  // 根节点
     TreeNode* firstLeaf;             // 最左侧叶子，作为升序遍历的起点
     int bookCount;                   // 图书种类数，仅新增或注销书号时改变
+    bool traceInserts = SHOW_PROCESS; // 从文件重建索引时可临时关闭逐条插入提示
 
     // 成员 A（base.cpp）负责节点定位、单个节点内的操作及叶子链表维护。
     TreeNode* createNode(bool isLeaf);
@@ -264,11 +266,21 @@ public:
 
     // 成员 B。插入成功后由树接管 book，失败时仍由调用方管理。
     bool Insert(Book* book);
+    void setInsertTrace(bool enabled) { traceInserts = SHOW_PROCESS && enabled; }
     bool Delete(int bookID);          // 业务层先确认无在借记录，删除成功时释放图书
 
     // 成员 C。查找结果由树持有，注销该书或清空树后指针失效。
     Book* Search(int bookID);         // 找不到返回 nullptr
     void Ascend(void (*visit)(const Book&)) const;
+    // 带状态的访问函数也能复用升序遍历，例如保存时需要使用当前打开的文件。
+    template <typename Visitor>
+    void forEachBook(Visitor visit) const {
+        for (const TreeNode* leaf = firstLeaf; leaf != nullptr; leaf = leaf->next) {
+            for (int i = 0; i < leaf->keyCount; i++) {
+                visit(*leaf->books[i]);
+            }
+        }
+    }
     void display() const;             // 显示树形结构和叶子链表
 };
 
