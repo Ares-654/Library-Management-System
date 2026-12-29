@@ -10,33 +10,36 @@
 #include <iostream>
 using namespace std;
 
-//-------------------- 插入与分裂 --------------------
+//插入与分裂
 
-bool BPlusTree::Insert(Book* book) {
+bool BPlusTree::Insert(Book* book) {//插入一个图书节点
     if (book == nullptr || book->bookID <= 0) return false;
 
-    if (root == nullptr) {
-        root = createNode(true);
-        linkLeafAfter(nullptr, root);
+    if (root == nullptr) {//如果当前B+树为空，就创建一个根节点
+        root = createNode(true);//创建一个叶子节点（true即isLeaf==true，因为之前firstLeaf为null，创建后随即让根节点指向它
+        linkLeafAfter(nullptr, root);//随即将其设置为叶子链表中的第一个节点（该函数的作用是将一个新的叶子节点leaf插入到指定叶子节点prev的后面，如果prev为nullptr，则表示将新节点插入到整个链表的最前面
         if (traceInserts) cout << "[B+树] 创建根节点，当前根节点也是第一个叶子。\n";
     }
+    //我们上面完成的相当于是在没有树机构基础的时候准备好树结构和叶子链表的入口
+    //下面我们开始正经地把这本书的索引填进树结构中，同时找到了索引位置后再把这本书的指针填进去
 
-    TreeNode* leaf = findLeaf(book->bookID);
-    int pos = findPosition(leaf, book->bookID);
+    TreeNode* leaf = findLeaf(book->bookID);//findleaf能根据新书的书号确定该书号应该插入哪个叶子节点中
+    int pos = findPosition(leaf, book->bookID);//确定了插入哪个叶子节点了，我们再确定插入到该叶子节点的哪个位置（内部是一个二分查找）
     if (pos < leaf->keyCount && leaf->keys[pos] == book->bookID) {
-        return false;    // 书号已存在，传入的图书仍由调用方处理
+        return false;    //排除找出来的位置超出了有效的数据范围以及已经存在相同书号的情况
     }
 
-    insertLeafEntry(leaf, pos, book);
+    insertLeafEntry(leaf, pos, book);//我们上面确定了插入到哪个叶子节点里，确定了插入到该节点的哪个位置里面；这里才是真正地将图书插入叶子节点里面
+    //内部发生的是：将pos位置后面的所有数据都往后移一位，然后leaf节点的关键字keys数组和books数组的pos位置都插入新数据
+    //这里结束图书才真正进入B+树中
     bookCount++;
     if (traceInserts) cout << "[B+树] 插入书号 " << book->bookID << "。\n";
 
-    if (leaf->keyCount > MAX_KEYS) splitLeaf(leaf);
-    return true;
+    if (leaf->keyCount > MAX_KEYS) splitLeaf(leaf);//检查我们刚刚插入新书的leaf叶子节点中是不是发生了上溢，如果发生了上溢，就要进行分裂，我们下面跳到分裂函数中去看
 }
 
-void BPlusTree::splitLeaf(TreeNode* leaf) {
-    TreeNode* right = createNode(true);
+void BPlusTree::splitLeaf(TreeNode* leaf) {//分裂叶子节点
+    TreeNode* right = createNode(true);//因为要一分为二，所以要创建一个新的右节点，新创建的这个叶子节点上来为空
     int leftCount = (leaf->keyCount + 1) / 2;
 
     // 例如 5 阶树上溢后有 5 条记录，左边保留 3 条，右边移入 2 条。

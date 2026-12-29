@@ -138,6 +138,7 @@ void printBook(const Book& book) {
 
 class LibrarySystem {
 private:
+    friend struct WebView;
     BPlusTree bookTree;
     // 全馆统计按册计数，只有业务成功时才更新，避免每次显示菜单都遍历全树。
     long long totalCopies;
@@ -390,6 +391,22 @@ bool LibrarySystem::loadInitialData() {
     return true;
 }
 
+// 两个入口共用当前目录的存档。Windows 在进程退出时自动释放独占句柄。
+bool lockCatalog() {
+#ifdef _WIN32
+    static HANDLE lock = CreateFileA("library.lock", GENERIC_WRITE, 0, nullptr,
+        OPEN_ALWAYS, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);
+    if (lock == INVALID_HANDLE_VALUE) {
+        cerr << "无法独占存档，请先关闭其他终端版或网页版服务，并检查目录写入权限。\n";
+        return false;
+    }
+#endif
+    return true;
+}
+
+#ifdef LIBRARY_WEB
+#include "web/bridge.h"
+#else
 //-------------------- 终端输入 --------------------
 
 // 整行读取，保留书名和作者中间的空格。超长时丢弃这一行，避免影响下一项输入。
@@ -610,7 +627,7 @@ int main() {
     if (outputCP) SetConsoleOutputCP(CP_UTF8);
 #endif
     LibrarySystem sys;
-    bool loaded = sys.loadInitialData();
+    bool loaded = lockCatalog() && sys.loadInitialData();
     bool unsaved = false;
     if (loaded) cout << "入库、注销、借阅和归还成功后自动保存到 " << DATA_FILE << "。\n";
     while (loaded && cin.good()) {
@@ -660,3 +677,4 @@ int main() {
 #endif
     return loaded && !unsaved ? 0 : 1;
 }
+#endif  // LIBRARY_WEB

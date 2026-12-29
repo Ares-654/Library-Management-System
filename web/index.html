@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>图书管理系统 · B+ 树视图</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap head">
+      <h1><span class="brand" data-icon="logo"></span>图书管理系统</h1>
+      <nav aria-label="查看馆藏">
+        <button data-view="tree" class="active" aria-pressed="true"><i data-icon="tree"></i>B+ 树视图</button>
+        <button data-view="catalog"><i data-icon="shelf"></i>全部图书</button>
+        <button data-view="loans"><i data-icon="list"></i>借阅记录</button>
+      </nav>
+      <div class="system">
+        <span id="status">连接中</span>
+        <button class="icon" id="help" title="使用说明" aria-label="使用说明" data-icon="help"></button>
+        <button class="icon" id="exit" title="退出系统" aria-label="退出系统" data-icon="power"></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="summary">
+      <div class="metrics">
+        <div><i data-icon="books"></i><span>图书种类<b id="types">–</b></span></div>
+        <div><i data-icon="stack"></i><span>总库存<b id="total">–</b></span></div>
+        <div><i data-icon="check"></i><span>可借阅<b id="available">–</b></span></div>
+        <div><i data-icon="clock"></i><span>已借出<b id="borrowed">–</b></span></div>
+      </div>
+      <div class="actions">
+        <button class="primary" data-op="add"><i data-icon="plus"></i>采编入库</button>
+        <button data-op="borrow"><i data-icon="out"></i>借阅</button>
+        <button data-op="return"><i data-icon="in"></i>归还</button>
+        <button data-op="remove"><i data-icon="trash"></i>注销</button>
+      </div>
+    </div>
+    <div id="warning" role="alert" hidden></div>
+    <section id="tree" class="panel">
+      <div class="bar">
+        <h2>B+ 树索引 <span id="order"></span></h2>
+        <form id="search" class="search">
+          <i data-icon="search"></i>
+          <input aria-label="按书号查找" placeholder="输入书号查找" inputmode="numeric" maxlength="10" required>
+          <button class="icon" data-icon="enter" aria-label="查找" title="查找"></button>
+        </form>
+        <div class="tools">
+          <button class="icon" data-icon="minus" id="minus" aria-label="缩小" title="缩小"></button>
+          <button id="scale" title="恢复原始大小">100%</button>
+          <button class="icon" data-icon="plus" id="plus" aria-label="放大" title="放大"></button>
+          <button class="icon" data-icon="fit" id="fit" aria-label="适应窗口" title="适应窗口"></button>
+          <button class="icon" data-icon="expand" id="expand" aria-label="切换全屏" title="切换全屏"></button>
+        </div>
+      </div>
+      <div id="canvas" tabindex="0" aria-label="B+ 树，可拖动画布或用方向键滚动">
+        <svg id="drawing" role="group" aria-label="图书索引结构"></svg>
+        <div id="empty" hidden>书库为空，点击「采编入库」添加第一本书。</div>
+      </div>
+      <div class="legend">
+        <div><span>根节点</span><span>内部节点</span><span>叶子节点</span><span><i data-icon="link"></i>叶子链表</span></div>
+        <div id="counts"></div>
+      </div>
+    </section>
+    <section id="tableView" class="panel" hidden>
+      <div class="bar">
+        <h2 id="tableTitle"></h2>
+        <label class="search"><i data-icon="search"></i><input type="search" id="filter" aria-label="筛选记录"></label>
+      </div>
+      <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+    </section>
+    <div class="lower">
+      <section class="panel" id="details"></section>
+      <section class="panel log">
+        <h2><i data-icon="history"></i>操作记录</h2>
+        <div id="history" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+  <div id="toast" role="status" hidden></div>
+  <dialog>
+    <form id="editor">
+      <div class="dialogHead"><h2 id="dialogTitle"></h2><button type="button" class="icon" id="close" aria-label="关闭" data-icon="close"></button></div>
+      <div id="fields"></div>
+      <p id="error" role="alert"></p>
+      <footer><button type="button" id="cancel">取消</button><button id="submit" class="primary">确定</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>

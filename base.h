@@ -208,6 +208,7 @@ struct TreeNode {
 
 class BPlusTree {
 private:
+    friend struct WebView;           // 网页只读导出树形，节点仍由树管理
     TreeNode* root;                  // 根节点
     TreeNode* firstLeaf;             // 最左侧叶子，作为升序遍历的起点
     int bookCount;                   // 图书种类数，仅新增或注销书号时改变
